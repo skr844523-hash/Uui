@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحكم ذكي</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; margin-bottom: 20px; }
+        h1 { color: #333; }
+        button { width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        .btn-vibrate { background: #ff4757; color: white; }
+        .btn-share { background: #2ed573; color: white; }
+        .btn-battery { background: #1e90ff; color: white; }
+        #status { margin-top: 10px; color: #555; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>لوحة تحكم الهاتف</h1>
+        <p>تطبيق PWA بسيط بـ HTML</p>
+        
+        <button class="btn-vibrate" onclick="vibrate()">هز الهاتف 📳</button>
+        <button class="btn-share" onclick="shareApp()">مشاركة التطبيق 🔗</button>
+        <button class="btn-battery" onclick="getBattery()">فحص البطارية 🔋</button>
+        
+        <div id="status">جاهز لتنفيذ الأوامر...</div>
+    </div>
+
+    <script>
+        // 1. وظيفة الاهتزاز
+        function vibrate() {
+            if (navigator.vibrate) {
+                navigator.vibrate([200, 100, 200]);
+                document.getElementById('status').innerText = "تم الاهتزاز!";
+            } else {
+                alert("الاهتزاز غير مدعوم");
+            }
+        }
+
+        // 2. وظيفة المشاركة
+        async function shareApp() {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'تطبيقي', text: 'انظر لهذا التطبيق!', url: window.location.href });
+                } catch (err) { console.log("خطأ في المشاركة"); }
+            }
+        }
+
+        // 3. وظيفة البطارية
+        async function getBattery() {
+            if (navigator.getBattery) {
+                const battery = await navigator.getBattery();
+                const level = battery.level * 100 + "%";
+                const charging = battery.charging ? "يشحن" : "لا يشحن";
+                document.getElementById('status').innerText = `البطارية: ${level} (${charging})`;
+            }
+        }
+
+        // تسجيل الـ Service Worker ليعمل التطبيق بدون إنترنت
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
